@@ -94,7 +94,11 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
+  uint8_t found[4] = {0}, n = 0;
+  for (uint8_t addr = 1; addr < 128; addr++) {
+    if (HAL_I2C_IsDeviceReady(&hi2c1, addr << 1, 1, 10) == HAL_OK && n < 4)
+      found[n++] = addr;
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -104,8 +108,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin,
-                      HAL_GPIO_ReadPin(BTN_0_GPIO_Port, BTN_0_Pin));  // lần lượt đổi BTN_0..BTN_3, B1
+    for (uint8_t i = 0; i < n; i++) {      // LED nháy n lần = số thiết bị tìm thấy
+      HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET);   HAL_Delay(200);
+      HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET); HAL_Delay(200);
+    }
+    HAL_Delay(1500);
   }
   /* USER CODE END 3 */
 }
