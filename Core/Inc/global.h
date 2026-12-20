@@ -63,6 +63,7 @@ extern float humidity;
 void setting_default(void);
 void incremental_time_val(void);
 
+#include "timer.h"
 #include "scheduler.h"
 
 #endif /* INC_GLOBAL_H_ */
