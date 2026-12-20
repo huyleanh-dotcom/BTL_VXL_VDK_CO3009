@@ -104,8 +104,14 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-    HAL_Delay(500);
+    for (int c = 0; c < 4; c++) {
+      GPIO_PinState a = (c >> 1) & 1, b = c & 1;   // (0,0) (0,1) (1,0) (1,1)
+      HAL_GPIO_WritePin(TL1_A_GPIO_Port, TL1_A_Pin, a);
+      HAL_GPIO_WritePin(TL1_B_GPIO_Port, TL1_B_Pin, b);
+      HAL_GPIO_WritePin(TL2_A_GPIO_Port, TL2_A_Pin, a);
+      HAL_GPIO_WritePin(TL2_B_GPIO_Port, TL2_B_Pin, b);
+      HAL_Delay(2000);
+    }
   }
   /* USER CODE END 3 */
 }
