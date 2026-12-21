@@ -27,7 +27,7 @@ static void set_tl2_bits(GPIO_PinState bit_a, GPIO_PinState bit_b) {
 }
 
 /*
- * Quy ước tổ hợp (A, B): (0,0)=Tắt | (0,1)=Xanh | (1,0)=Vàng | (1,1)=Đỏ
+ * Quy ước tổ hợp (A, B): (0,0)=Tắt | (0,1)=vàng | (1,0)=xanh | (1,1)=Đỏ
  */
 void turnOffAllLEDs(void) {
     set_tl1_bits(GPIO_PIN_RESET, GPIO_PIN_RESET);
@@ -39,11 +39,11 @@ void setTrafficRed1(void) {
 }
 
 void setTrafficYellow1(void) {
-    set_tl1_bits(GPIO_PIN_SET, GPIO_PIN_RESET);
+    set_tl1_bits(GPIO_PIN_RESET, GPIO_PIN_SET);
 }
 
 void setTrafficGreen1(void) {
-    set_tl1_bits(GPIO_PIN_RESET, GPIO_PIN_SET);
+    set_tl1_bits(GPIO_PIN_SET, GPIO_PIN_RESET);
 }
 
 void setTrafficRed2(void) {
@@ -51,11 +51,11 @@ void setTrafficRed2(void) {
 }
 
 void setTrafficYellow2(void) {
-    set_tl2_bits(GPIO_PIN_SET, GPIO_PIN_RESET);
+    set_tl2_bits(GPIO_PIN_RESET, GPIO_PIN_SET);
 }
 
 void setTrafficGreen2(void) {
-    set_tl2_bits(GPIO_PIN_RESET, GPIO_PIN_SET);
+    set_tl2_bits(GPIO_PIN_SET, GPIO_PIN_RESET);
 }
 
 /* Các hàm nhấp nháy dùng cờ trạng thái thay cho HAL_GPIO_TogglePin */

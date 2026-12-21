@@ -9,18 +9,38 @@
 #define INC_LCD_H_
 
 #include "main.h"
+#include <stdint.h>
 
-/*
- * Địa chỉ I2C 7-bit của LCD (0x27 hoặc 0x3F).
- * Dịch trái 1 bit (0x27 << 1 = 0x4E) theo hàm HAL_I2C_Master_Transmit.
- */
-#define LCD_I2C_ADDR (0x27 << 1)
+#define LCD_I2C_ADDR_7BIT   0x21
+#define LCD_I2C_ADDR        (LCD_I2C_ADDR_7BIT << 1)
 
-void lcd_init(void);
-void lcd_clear(void);
-void lcd_goto_xy(uint8_t row, uint8_t col);
-void lcd_send_string(char *str);
+#define LCD_BIT_RS  0x01
+#define LCD_BIT_RW  0x02
+#define LCD_BIT_EN  0x04
+#define LCD_BIT_BL  0x08
 
-void lcd_display_task(void);
+#define LCD_COLS    16
+#define LCD_ROWS    2
 
-#endif /* INC_LCD_H_ */
+typedef enum {
+    LCD_ST_PROBE = 0,
+    LCD_ST_INIT  = 1,
+    LCD_ST_RUN   = 2
+} lcd_state_t;
+
+extern volatile lcd_state_t lcd_state;
+extern volatile uint8_t     lcd_i2c_ack;
+extern volatile uint16_t    lcd_i2c_errors;
+extern volatile uint16_t    lcd_task_calls;
+extern volatile uint8_t     lcd_addr7;
+
+void    lcd_init(void);
+void    lcd_task(void);
+void    lcd_display_task(void);
+void    lcd_clear(void);
+void    lcd_put_line(uint8_t row, const char *str);
+uint8_t lcd_is_ready(void);
+
+uint8_t lcd_i2c_scan(uint8_t *found, uint8_t max_found);
+
+#endif
