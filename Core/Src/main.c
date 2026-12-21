@@ -60,15 +60,7 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void demo_task(void) {                     // BTN_0 đổi tổ hợp đèn
-    static uint8_t c = 0;
-    if (is_button_pressed(0)) {
-        c = (c + 1) % 3;
-        if (c == 0)      { setTrafficRed1();    setTrafficGreen2();  }
-        else if (c == 1) { setTrafficYellow1(); setTrafficYellow2(); }
-        else             { setTrafficGreen1();  setTrafficRed2();    }
-    }
-}
+void led_heartbeat(void) { HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); }
 /* USER CODE END 0 */
 
 /**
@@ -107,12 +99,17 @@ int main(void)
   lcd_init();
   dht20_init();
   SCH_Init();
-  SCH_Add_Task(timerRun,         0,  10);
-  SCH_Add_Task(button_reading,   0,  10);
-  SCH_Add_Task(demo_task,        10, 10);
-  SCH_Add_Task(dht20_read_task,  50, 1000);
-  SCH_Add_Task(lcd_task,         0,  10);
-  SCH_Add_Task(lcd_display_task, 60, 200);
+
+  SCH_Add_Task(timerRun,          0,   10);   // 10 ms
+  SCH_Add_Task(button_reading,    0,   10);   // 10 ms
+  SCH_Add_Task(fsm_automatic_run, 10,  10);   // 10 ms
+  SCH_Add_Task(fsm_manual_run,    10,  10);   // 10 ms
+  SCH_Add_Task(fsm_setting_run,   10,  10);   // 10 ms
+  SCH_Add_Task(dht20_read_task,   50,  1000); // 1000 ms (1s)
+  SCH_Add_Task(lcd_task,          0,   10);   // 10 ms
+  SCH_Add_Task(lcd_display_task,  60,  200);  // 200 ms
+  SCH_Add_Task(led_heartbeat,     0,   500);  // 500 ms
+
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
