@@ -65,6 +65,7 @@ void incremental_time_val(void);
 
 #include "timer.h"
 #include "traffic_light.h"
+#include "LCD_display.h"
 #include "button.h"
 #include "DHT20.h"
 #include "scheduler.h"
