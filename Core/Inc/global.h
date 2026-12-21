@@ -60,11 +60,15 @@ extern int temp_time_val;
 extern float temperature;
 extern float humidity;
 
+extern int remain_time_1;
+extern int remain_time_2;
+
 void setting_default(void);
 void incremental_time_val(void);
 
 #include "timer.h"
 #include "traffic_light.h"
+#include "LCD_display.h"
 #include "button.h"
 #include "DHT20.h"
 #include "scheduler.h"
