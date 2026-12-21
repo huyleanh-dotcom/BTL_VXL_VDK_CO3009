@@ -66,6 +66,7 @@ void incremental_time_val(void);
 #include "timer.h"
 #include "traffic_light.h"
 #include "button.h"
+#include "DHT20.h"
 #include "scheduler.h"
 
 #endif /* INC_GLOBAL_H_ */
