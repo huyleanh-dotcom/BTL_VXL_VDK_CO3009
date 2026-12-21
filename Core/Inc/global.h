@@ -70,6 +70,7 @@ void incremental_time_val(void);
 #include "traffic_light.h"
 #include "fsm_automatic.h"
 #include "fsm_manual.h"
+#include "fsm_setting.h"
 #include "LCD_display.h"
 #include "button.h"
 #include "DHT20.h"
