@@ -64,6 +64,7 @@ void setting_default(void);
 void incremental_time_val(void);
 
 #include "timer.h"
+#include "traffic_light.h"
 #include "button.h"
 #include "scheduler.h"
 
