@@ -60,19 +60,7 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static uint32_t id_tl1;
-void led_pa5_task(void) { HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); }      // 500 ms
-void tl1_task(void) {                                                          // 1000 ms
-    static GPIO_PinState s = GPIO_PIN_RESET;
-    s = !s;
-    HAL_GPIO_WritePin(TL1_A_GPIO_Port, TL1_A_Pin, s);
-    HAL_GPIO_WritePin(TL1_B_GPIO_Port, TL1_B_Pin, s);
-}
-void oneshot_task(void) {                                                      // 1 láº§n sau 3 s
-    HAL_GPIO_WritePin(TL2_A_GPIO_Port, TL2_A_Pin, GPIO_PIN_SET);
-    HAL_GPIO_WritePin(TL2_B_GPIO_Port, TL2_B_Pin, GPIO_PIN_SET);
-}
-void delete_task(void) { SCH_Delete_Task(id_tl1); }                            // 1 láº§n sau 10 s
+void led_heartbeat(void) { HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); }
 /* USER CODE END 0 */
 
 /**
@@ -106,11 +94,21 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  button_init();
+  turnOffAllLEDs();
+  lcd_init();
+  dht20_init();
   SCH_Init();
-  SCH_Add_Task(led_pa5_task, 0, 500);
-  id_tl1 = SCH_Add_Task(tl1_task, 0, 1000);
-  SCH_Add_Task(oneshot_task, 3000, 0);
-  SCH_Add_Task(delete_task, 10000, 0);
+
+  SCH_Add_Task(timerRun,          0,   10);   // 10 ms
+  SCH_Add_Task(button_reading,    0,   10);   // 10 ms
+  SCH_Add_Task(fsm_automatic_run, 10,  10);   // 10 ms
+  SCH_Add_Task(fsm_manual_run,    10,  10);   // 10 ms
+  SCH_Add_Task(fsm_setting_run,   10,  10);   // 10 ms
+  SCH_Add_Task(dht20_read_task,   50,  1000); // 1000 ms (1s)
+  SCH_Add_Task(lcd_display_task,  60,  200);  // 200 ms
+  SCH_Add_Task(led_heartbeat,     0,   500);  // 500 ms
+
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
