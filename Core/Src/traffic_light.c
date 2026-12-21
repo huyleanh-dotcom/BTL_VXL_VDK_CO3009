@@ -15,7 +15,6 @@ static const uint16_t TL1_PINS[MAX_PINS]        = {TL1_A_Pin,       TL1_B_Pin};
 static GPIO_TypeDef *const TL2_PORTS[MAX_PINS] = {TL2_A_GPIO_Port, TL2_B_GPIO_Port};
 static const uint16_t TL2_PINS[MAX_PINS]        = {TL2_A_Pin,       TL2_B_Pin};
 
-/* Hàm nội bộ xuất tổ hợp 2-bit (A, B) ra từng tuyến đèn */
 static void set_tl1_bits(GPIO_PinState bit_a, GPIO_PinState bit_b) {
     HAL_GPIO_WritePin(TL1_PORTS[0], TL1_PINS[0], bit_a);
     HAL_GPIO_WritePin(TL1_PORTS[1], TL1_PINS[1], bit_b);
@@ -27,7 +26,7 @@ static void set_tl2_bits(GPIO_PinState bit_a, GPIO_PinState bit_b) {
 }
 
 /*
- * Quy ước tổ hợp (A, B): (0,0)=Tắt | (0,1)=vàng | (1,0)=xanh | (1,1)=Đỏ
+ * Quy ước tổ hợp (A, B): (0,0)=Tắt | (0,1)=Vàng | (1,0)=Xanh | (1,1)=Đỏ
  */
 void turnOffAllLEDs(void) {
     set_tl1_bits(GPIO_PIN_RESET, GPIO_PIN_RESET);

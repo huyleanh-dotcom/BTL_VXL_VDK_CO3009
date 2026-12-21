@@ -7,15 +7,13 @@
 
 #include "fsm_setting.h"
 
-#define TUNING_TIMEOUT 15000 // Tự động thoát về Auto nếu không thao tác sau 15s
-#define BLINK_PERIOD   250   // Nhấp nháy đèn đang chỉnh mỗi 250ms (2Hz)
-#define AUTO_INC_STEP  500   // Tốc độ tăng tự động khi nhấn giữ nút 1s
+#define TUNING_TIMEOUT 15000
+#define BLINK_PERIOD   250
+#define AUTO_INC_STEP  500
 
 static int auto_inc_started = 0;
 
-/* Hàm nội bộ xử lý tăng/giảm giá trị tạm (đơn vị ms: 1000ms -> 99000ms) */
 static void handle_adjust_buttons(void) {
-    /* Nút 1 (BTN_1 - PA9): Tăng thời gian thêm 1s (1000ms) */
     if (is_button_pressed(1)) {
         temp_time_val += 1000;
         if (temp_time_val > 99000) temp_time_val = 1000;
@@ -23,7 +21,6 @@ static void handle_adjust_buttons(void) {
         auto_inc_started = 0;
     }
 
-    /* Nhấn giữ Nút 1 quá 1s: Tự động tăng mỗi 500ms */
     if (is_button_pressed_1s(1)) {
         if (auto_inc_started == 0) {
             auto_inc_started = 1;
@@ -39,7 +36,6 @@ static void handle_adjust_buttons(void) {
         auto_inc_started = 0;
     }
 
-    /* Nút 2 (BTN_2 - PC7): Giảm thời gian đi 1s (1000ms) */
     if (is_button_pressed(2)) {
         temp_time_val -= 1000;
         if (temp_time_val < 1000) temp_time_val = 99000;
@@ -53,14 +49,13 @@ void fsm_setting_run(void) {
     case TUNING_INIT:
         status = TUNING_RED;
         mode = MODE_TUNING;
-        temp_time_val = time_red; // Nạp thời gian Đỏ hiện tại vào biến tạm
+        temp_time_val = time_red;
         auto_inc_started = 0;
         turnOffAllLEDs();
         setTimer(2, TUNING_TIMEOUT);
         setTimer(4, BLINK_PERIOD);
         break;
 
-    /* 1. CHỈNH THỜI GIAN ĐÈN ĐỎ */
     case TUNING_RED:
         if (timer_flag[4] == 1) {
             toggleRedLEDs();
@@ -72,7 +67,6 @@ void fsm_setting_run(void) {
             break;
         }
 
-        /* Nút 0 (BTN_0 - PA8): Chuyển sang chỉnh đèn Vàng (không lưu thay đổi chưa xác nhận) */
         if (is_button_pressed(0)) {
             status = TUNING_AMBER;
             temp_time_val = time_amber;
@@ -83,7 +77,6 @@ void fsm_setting_run(void) {
 
         handle_adjust_buttons();
 
-        /* Nút 3 (BTN_3 - PB6): Xác nhận lưu thời gian Đỏ & chuyển sang chỉnh đèn Vàng */
         if (is_button_pressed(3)) {
             if (temp_time_val > time_amber) { // Ràng buộc hợp lệ: Đỏ phải lớn hơn Vàng
                 time_red = temp_time_val;
@@ -97,7 +90,6 @@ void fsm_setting_run(void) {
         }
         break;
 
-    /* 2. CHỈNH THỜI GIAN ĐÈN VÀNG */
     case TUNING_AMBER:
         if (timer_flag[4] == 1) {
             toggleYellowLEDs();
@@ -109,7 +101,6 @@ void fsm_setting_run(void) {
             break;
         }
 
-        /* Nút 0 (BTN_0 - PA8): Chuyển sang chỉnh đèn Xanh */
         if (is_button_pressed(0)) {
             status = TUNING_GREEN;
             temp_time_val = time_green;
@@ -120,7 +111,6 @@ void fsm_setting_run(void) {
 
         handle_adjust_buttons();
 
-        /* Nút 3 (BTN_3 - PB6): Xác nhận lưu thời gian Vàng & chuyển sang chỉnh đèn Xanh */
         if (is_button_pressed(3)) {
             if (temp_time_val < time_red) { // Ràng buộc hợp lệ: Vàng phải nhỏ hơn Đỏ
                 time_amber = temp_time_val;
@@ -134,7 +124,6 @@ void fsm_setting_run(void) {
         }
         break;
 
-    /* 3. CHỈNH THỜI GIAN ĐÈN XANH */
     case TUNING_GREEN:
         if (timer_flag[4] == 1) {
             toggleGreenLEDs();
@@ -146,7 +135,6 @@ void fsm_setting_run(void) {
             break;
         }
 
-        /* Nút 0 (BTN_0 - PA8): Thoát chế độ Tuning, quay về chạy Tự động với thời gian mới */
         if (is_button_pressed(0)) {
             status = AUTO_INIT;
             break;
@@ -154,7 +142,6 @@ void fsm_setting_run(void) {
 
         handle_adjust_buttons();
 
-        /* Nút 3 (BTN_3 - PB6): Xác nhận lưu thời gian Xanh (Đỏ <= 99s) & quay về Tự động */
         if (is_button_pressed(3)) {
             if (temp_time_val + time_amber <= 99000) {
                 time_green = temp_time_val;

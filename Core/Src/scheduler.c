@@ -11,13 +11,12 @@
 sTask   SCH_tasks_G[SCH_MAX_TASKS];
 uint8_t Error_code_G = 0;
 
-static volatile uint8_t  sch_head = SCH_NULL;  /* delta queue*/
+static volatile uint8_t  sch_head = SCH_NULL;  /* delta queue */
 static uint8_t           sch_free = SCH_NULL;  /* free list */
-static volatile uint32_t sch_lag  = 0;      // Tick drift
-static uint32_t          sch_next_id = 0;   // create next ID
+static volatile uint32_t sch_lag  = 0;         /* tick drift */
+static uint32_t          sch_next_id = 0;
 static uint8_t           sch_inited  = 0;
 
-// critical section
 static inline uint32_t sch_enter(void) {
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
@@ -72,7 +71,6 @@ static void sch_insert_node(uint8_t idx, uint32_t rel) {
     else   SCH_tasks_G[prev].next = idx;
 }
 
-// Tick drift
 static void sch_apply_lag(void) {
     while (sch_lag > 0 && sch_head != SCH_NULL) {
         uint8_t h = sch_head;
