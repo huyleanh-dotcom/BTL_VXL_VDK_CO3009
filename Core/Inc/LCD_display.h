@@ -1,5 +1,5 @@
 /*
- * lcd.h
+ * LCD_display.h
  *
  *  Created on: Nov 29, 2026
  *      Author: huyle

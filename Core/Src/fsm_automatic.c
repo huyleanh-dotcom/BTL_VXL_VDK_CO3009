@@ -18,12 +18,10 @@ void fsm_automatic_run(void) {
         setTrafficRed1();
         setTrafficGreen2();
 
-        /* Nút 0 (BTN_0 - PA8): Chuyển từ Tự động sang Bằng tay (Manual) */
         if (is_button_pressed(0)) {
             status = MAN_INIT;
             break;
         }
-        /* Nút 1 (BTN_1 - PA9): Chuyển sang Chỉnh thời gian (Tuning) */
         if (is_button_pressed(1)) {
             status = TUNING_INIT;
             break;

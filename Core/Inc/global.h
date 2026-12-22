@@ -20,7 +20,6 @@ enum SystemMode {
     MODE_TUNING
 };
 
-/* fsm_automatic */
 enum AutoState {
     AUTO_INIT = 10,
     AUTO_RED1_GREEN2,
@@ -29,7 +28,6 @@ enum AutoState {
     AUTO_AMBER1_RED2
 };
 
-/*fsm_manual */
 enum ManualState {
     MAN_INIT = 20,
     MAN_RED1_GREEN2,
@@ -38,7 +36,6 @@ enum ManualState {
     MAN_AMBER1_RED2
 };
 
-/* fsm_setting  */
 enum TuningState {
     TUNING_INIT = 30,
     TUNING_RED,
@@ -49,12 +46,11 @@ enum TuningState {
 extern int status;
 extern int mode;
 
-/* timer uint milisecond for three leds */
+/* Duration (ms) for each LED phase */
 extern int time_red;
 extern int time_amber;
 extern int time_green;
 
-/* variable temporaily store value */
 extern int temp_time_val;
 
 extern float temperature;
@@ -72,5 +68,8 @@ void incremental_time_val(void);
 #include "button.h"
 #include "DHT20.h"
 #include "scheduler.h"
+#include "fsm_automatic.h"
+#include "fsm_manual.h"
+#include "fsm_setting.h"
 
 #endif /* INC_GLOBAL_H_ */

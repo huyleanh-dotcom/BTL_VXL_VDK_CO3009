@@ -1,5 +1,5 @@
 /*
- * lcd.c
+ * LCD_display.c
  *
  */
 
@@ -12,7 +12,6 @@
 extern I2C_HandleTypeDef hi2c1;
 extern int timer_counter[MAX_TIMERS];
 
-/* ---- Tham số  */
 #define LCD_TX_TIMEOUT_MS        10
 #define LCD_CHARS_PER_TICK       4      /* 4 ký tự ~ 1.8 ms @100 kHz          */
 #define LCD_POWERUP_TICKS        6      /* 60 ms sau khi thấy ACK, trước init */
@@ -22,16 +21,14 @@ extern int timer_counter[MAX_TIMERS];
 #define LCD_PROBES_BEFORE_RESET  4
 #define LCD_CELLS                (LCD_COLS * LCD_ROWS)
 
-/* ---- Biến  để debug ------------------------------------------- */
 volatile lcd_state_t lcd_state     = LCD_ST_PROBE;
 volatile uint8_t     lcd_i2c_ack   = 0;
 volatile uint16_t    lcd_i2c_errors = 0;
-volatile uint16_t    lcd_task_calls = 0;              /* tăng mỗi lần lcd_task chạy */
+volatile uint16_t    lcd_task_calls = 0;
 volatile uint8_t     lcd_addr7      = LCD_I2C_ADDR_7BIT; /* địa chỉ 7-bit đang dùng (tự dò) */
 
-/* ---- Biến nội bộ -------------------------------------------------------- */
-static char    fb[LCD_CELLS];       /* nội dung muốn hiển thị  */
-static char    shown[LCD_CELLS];    /* nội dung LCD đang có    */
+static char    fb[LCD_CELLS];
+static char    shown[LCD_CELLS];
 static uint8_t cursor_pos  = 0xFF;  /* vị trí con trỏ DDRAM (0xFF = chưa biết) */
 static uint8_t init_idx    = 0;
 static uint8_t wait_ticks  = 0;
@@ -45,17 +42,17 @@ static const lcd_init_step_t init_seq[] = {
     {0x30, 1}, {0x30, 1}, {0x30, 1},  /* ép về 8-bit (3 lần)           */
     {0x20, 1},                        /* chuyển sang 4-bit             */
     {0x28, 0},                        /* 4-bit, 2 dòng, font 5x8       */
-    {0x08, 0},                        /* tắt hiển thị                  */
-    {0x01, 0},                        /* clear                         */
-    {0x06, 0},                        /* tự tăng địa chỉ, không shift  */
-    {0x0C, 0}                         /* bật hiển thị, tắt con trỏ     */
+    {0x08, 0},
+    {0x01, 0},
+    {0x06, 0},
+    {0x0C, 0}
 };
 #define INIT_STEPS  (sizeof(init_seq) / sizeof(init_seq[0]))
 
 
 static uint8_t pack_byte(uint8_t *out, uint8_t value, uint8_t rs)
 {
-    uint8_t base = LCD_BIT_BL | rs;            /* RW luôn = 0 (chỉ ghi) */
+    uint8_t base = LCD_BIT_BL | rs;
     uint8_t hi = (uint8_t)((value & 0xF0) | base);
     uint8_t lo = (uint8_t)(((value << 4) & 0xF0) | base);
     out[0] = hi | LCD_BIT_EN;
@@ -267,10 +264,9 @@ static void fmt_env(char *dst, size_t n)
 
 void lcd_display_task(void)
 {
-    static uint8_t splash = 8;      /* 8 x 200 ms = 1.6 s hiện kết quả test ACK */
+    static uint8_t splash = 8;
     char t[40];
 
-    /* --- Kiểm tra nhanh: hiện khi LCD đã init xong và I2C được ACK --- */
     if (splash > 0) {
         if (lcd_state == LCD_ST_RUN) {
             snprintf(t, sizeof t, "LCD I2C: OK");

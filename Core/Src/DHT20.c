@@ -10,7 +10,7 @@
 
 extern I2C_HandleTypeDef hi2c1;
 
-static uint8_t dht20_step = 0; // 0: Gửi lệnh kích đo or  1: Đọc dữ liệu
+static uint8_t dht20_step = 0; /* 0: gửi lệnh đo, 1: đọc dữ liệu */
 
 void dht20_init(void) {
     uint8_t status_byte = 0;
@@ -35,13 +35,12 @@ void dht20_init(void) {
 
 void dht20_read_task(void) {
     if (dht20_step == 0) {
-        /* Bước 1: Gửi lệnh kích hoạt phép đo */
         uint8_t trigger_cmd[3] = {0xAC, 0x33, 0x00};
         if (HAL_I2C_Master_Transmit(&hi2c1, DHT20_I2C_ADDR, trigger_cmd, 3, 10) == HAL_OK) {
             dht20_step = 1;
         }
     } else {
-        /* đủ >80ms: Đọc 7 byte dữ liệu */
+        /* Đọc 7 byte dữ liệu sau >80 ms */
         uint8_t rx_buf[7] = {0};
         if (HAL_I2C_Master_Receive(&hi2c1, DHT20_I2C_ADDR, rx_buf, 7, 10) == HAL_OK) {
             /* Bit[7] của byte trạng thái rx_buf[0] == 0 là cảm biến đã đo xong */
@@ -54,7 +53,6 @@ void dht20_read_task(void) {
                                     ((uint32_t)rx_buf[4] << 8)  |
                                     ((uint32_t)rx_buf[5]);
 
-                /* Công thức chuyển đổi */
                 humidity    = ((float)raw_humi / 1048576.0f) * 100.0f;
                 temperature = ((float)raw_temp / 1048576.0f) * 200.0f - 50.0f;
             }

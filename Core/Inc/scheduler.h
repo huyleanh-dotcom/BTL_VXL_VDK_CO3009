@@ -11,8 +11,8 @@
 
 #include "global.h"
 
-#define SCH_MAX_TASKS        40    	// Number of Tasks
-#define SCH_TICK_MS          10     // Tick
+#define SCH_MAX_TASKS        40
+#define SCH_TICK_MS          10
 
 #ifndef SCH_ENABLE_SLEEP
 #define SCH_ENABLE_SLEEP     0

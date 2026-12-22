@@ -100,15 +100,15 @@ int main(void)
   dht20_init();
   SCH_Init();
 
-  SCH_Add_Task(timerRun,          0,   10);   // 10 ms
-  SCH_Add_Task(button_reading,    0,   10);   // 10 ms
-  SCH_Add_Task(fsm_automatic_run, 10,  10);   // 10 ms
-  SCH_Add_Task(fsm_manual_run,    10,  10);   // 10 ms
-  SCH_Add_Task(fsm_setting_run,   10,  10);   // 10 ms
-  SCH_Add_Task(dht20_read_task,   50,  1000); // 1000 ms (1s)
-  SCH_Add_Task(lcd_task,          0,   10);   // 10 ms
-  SCH_Add_Task(lcd_display_task,  60,  200);  // 200 ms
-  SCH_Add_Task(led_heartbeat,     0,   500);  // 500 ms
+  SCH_Add_Task(timerRun,          0,   10);
+  SCH_Add_Task(button_reading,    0,   10);
+  SCH_Add_Task(fsm_automatic_run, 10,  10);
+  SCH_Add_Task(fsm_manual_run,    10,  10);
+  SCH_Add_Task(fsm_setting_run,   10,  10);
+  SCH_Add_Task(dht20_read_task,   50,  1000);
+  SCH_Add_Task(lcd_task,          0,   10);
+  SCH_Add_Task(lcd_display_task,  60,  200);
+  SCH_Add_Task(led_heartbeat,     0,   500);
 
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
